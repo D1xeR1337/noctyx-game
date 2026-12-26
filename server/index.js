@@ -3,6 +3,8 @@ import cors from "cors";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 import { randomInt } from "node:crypto";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const app = express();
 app.use(cors({ origin: true }));
@@ -97,6 +99,12 @@ io.on("connection", (socket) => {
   socket.on("room:leave", () => leaveCurrentRoom(socket));
   socket.on("disconnect", () => leaveCurrentRoom(socket));
 });
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const clientDist = path.join(__dirname, "../client/dist");
 
+app.use(express.static(clientDist));
+app.get("*", (_req, res) => {
+  res.sendFile(path.join(clientDist, "index.html"));
+});
 const PORT = process.env.PORT || 3001;
 httpServer.listen(PORT,"0.0.0.0", () => console.log(`NOCTYX server: http://0.0.0.0:${PORT}`));
